@@ -7,3 +7,4 @@ windows-app/node_modules/
 windows-app/dist/
 windows-app/release/
 *.log
+.build-*/

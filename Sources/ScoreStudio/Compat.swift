@@ -8,36 +8,52 @@ extension View {
     /// Two-value onChange (old, new) that also works on macOS 13.
     @ViewBuilder
     func onChangeCompat<V: Equatable>(of value: V, perform action: @escaping (V, V) -> Void) -> some View {
+        #if compiler(>=5.9)
         if #available(macOS 14.0, *) {
             self.onChange(of: value) { old, new in action(old, new) }
         } else {
             self.modifier(OnChangeOldNew(value: value, action: action))
         }
+        #else
+        self.modifier(OnChangeOldNew(value: value, action: action))
+        #endif
     }
 
     @ViewBuilder
     func focusEffectDisabledCompat() -> some View {
+        #if compiler(>=5.9)
         if #available(macOS 14.0, *) {
             self.focusEffectDisabled()
         } else {
             self
         }
+        #else
+        self
+        #endif
     }
 
     /// Right-hand inspector panel. Uses `.inspector` on macOS 14+, a plain side column on macOS 13.
     @ViewBuilder
     func inspectorCompat<C: View>(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> C) -> some View {
+        #if compiler(>=5.9)
         if #available(macOS 14.0, *) {
             self.inspector(isPresented: isPresented) {
                 content().inspectorColumnWidth(min: 300, ideal: 340, max: 460)
             }
         } else {
-            HStack(spacing: 0) {
-                self.frame(maxWidth: .infinity, maxHeight: .infinity)
-                if isPresented.wrappedValue {
-                    Divider()
-                    content().frame(minWidth: 300, idealWidth: 340, maxWidth: 460, maxHeight: .infinity)
-                }
+            legacyInspector(isPresented: isPresented, content: content)
+        }
+        #else
+        legacyInspector(isPresented: isPresented, content: content)
+        #endif
+    }
+
+    private func legacyInspector<C: View>(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> C) -> some View {
+        HStack(spacing: 0) {
+            self.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if isPresented.wrappedValue {
+                Divider()
+                content().frame(minWidth: 300, idealWidth: 340, maxWidth: 460, maxHeight: .infinity)
             }
         }
     }
@@ -45,6 +61,7 @@ extension View {
     /// Keyboard shortcuts for a list. Uses `.onKeyPress` on macOS 14+, an AppKit key monitor on macOS 13.
     @ViewBuilder
     func keyHandlerCompat(_ handler: @escaping (CompatKey) -> Bool) -> some View {
+        #if compiler(>=5.9)
         if #available(macOS 14.0, *) {
             self
                 .onKeyPress(.space) { handler(.space) ? .handled : .ignored }
@@ -57,6 +74,9 @@ extension View {
         } else {
             self.modifier(LegacyKeyMonitor(handler: handler))
         }
+        #else
+        self.modifier(LegacyKeyMonitor(handler: handler))
+        #endif
     }
 }
 
