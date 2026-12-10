@@ -44,12 +44,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             LibraryStore.suspendPersistence = true
             let scenario = args.firstIndex(of: "--scenario").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } ?? "list"
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                MainActor.assumeIsolated { Snapshot.prepare(scenario) }
+                Task { @MainActor in Snapshot.prepare(scenario) }
             }
             let delay: Double = scenario == "video" ? 8.5 : 7.0
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                MainActor.assumeIsolated { Snapshot.capture(to: out) }
-                exit(0)
+                Task { @MainActor in
+                    Snapshot.capture(to: out)
+                    exit(0)
+                }
             }
         }
     }
