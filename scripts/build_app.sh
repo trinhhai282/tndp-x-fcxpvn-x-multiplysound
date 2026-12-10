@@ -16,16 +16,21 @@ VER="${SS_VERSION:-$VER}"
 BUILD="${SS_BUILD:-$BUILD}"
 
 # Universal binary: runs on Intel (x86_64) and Apple Silicon (arm64), macOS 13 Ventura+
-# Each architecture is built separately (works with Command Line Tools only, no full Xcode needed),
-# then merged with lipo.
+# Compiles directly with swiftc (no SwiftPM), so Command Line Tools alone are enough.
+SDK=$(xcrun --sdk macosx --show-sdk-path)
+echo "SDK: $SDK"
+swiftc --version
+OUT="$ROOT/.build-universal"
+rm -rf "$OUT"; mkdir -p "$OUT"
 for A in x86_64 arm64; do
-  swift build -c release --disable-sandbox --arch "$A" --build-path "$ROOT/.build-$A" -Xswiftc -no-whole-module-optimization
+  echo "== Compiling for $A =="
+  swiftc -O -parse-as-library -module-name ScoreStudio \
+    -target "$A-apple-macos13.0" -sdk "$SDK" \
+    -framework AVFoundation -framework Accelerate -framework AppKit \
+    Sources/ScoreStudio/*.swift -o "$OUT/ScoreStudio-$A"
 done
-mkdir -p "$ROOT/.build-universal"
-BIN="$ROOT/.build-universal/ScoreStudio"
-lipo -create -output "$BIN" \
-  "$ROOT/.build-x86_64/x86_64-apple-macosx/release/ScoreStudio" \
-  "$ROOT/.build-arm64/arm64-apple-macosx/release/ScoreStudio"
+BIN="$OUT/ScoreStudio"
+lipo -create -output "$BIN" "$OUT/ScoreStudio-x86_64" "$OUT/ScoreStudio-arm64"
 lipo -info "$BIN"
 
 if [ ! -f "$ROOT/build/AppIcon.icns" ]; then
