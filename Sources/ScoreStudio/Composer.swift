@@ -2111,8 +2111,13 @@ enum OpenAIComposer {
 
 enum Keychain {
     static let service = "com.tainguyen.scorestudio"
+    #if compiler(>=5.10)
     nonisolated(unsafe) private static var memoryCache: [String: String] = [:]
     nonisolated(unsafe) private static var fileLoaded = false
+    #else
+    private static var memoryCache: [String: String] = [:]
+    private static var fileLoaded = false
+    #endif
 
     private static var legacyDefaults: UserDefaults {
         LibraryStore.suspendPersistence ? (UserDefaults(suiteName: "scorestudio.snapshot") ?? .standard) : .standard

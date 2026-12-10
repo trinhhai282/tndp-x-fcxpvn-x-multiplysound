@@ -42,13 +42,19 @@ enum SortOrder: String, CaseIterable, Identifiable {
     }
 }
 
+private var _libraryStoreSuspendPersistence = false
+
 @MainActor
 final class LibraryStore: ObservableObject {
     static let defaultRoot = "/Volumes/Lexar/Tai Nguyen/SFX"
     static weak var current: LibraryStore?
 
     /// Snapshot/testing mode writes to a throwaway domain so the user's data is never touched.
-    nonisolated(unsafe) static var suspendPersistence = false
+    // Stored outside the @MainActor class so it can be read from any context (works on Swift 5.7+).
+    nonisolated static var suspendPersistence: Bool {
+        get { _libraryStoreSuspendPersistence }
+        set { _libraryStoreSuspendPersistence = newValue }
+    }
     private let defaults: UserDefaults = LibraryStore.suspendPersistence
         ? (UserDefaults(suiteName: "scorestudio.snapshot") ?? .standard) : .standard
     let audio = AudioManager.shared

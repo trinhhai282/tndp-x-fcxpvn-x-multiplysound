@@ -238,7 +238,7 @@ struct CircleOfFifthsView: View {
                     (k.mode == .major ? Color.white.opacity(0.07) : Color.white.opacity(0.035)))
             .overlay(shape.stroke(Color.black.opacity(0.5), lineWidth: 1))
             .contentShape(shape)
-            .onTapGesture { withAnimation(.snappy(duration: 0.2)) { key = k } }
+            .onTapGesture { withAnimation(.spring(response: 0.2, dampingFraction: 0.86)) { key = k } }
             .help("\(k.name) · \(k.camelot)")
     }
 

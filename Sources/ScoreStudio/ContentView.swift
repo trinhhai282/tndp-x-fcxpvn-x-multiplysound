@@ -95,7 +95,7 @@ struct ContentView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .animation(.spring(duration: 0.3), value: store.toast)
+        .animation(.spring(response: 0.3, dampingFraction: 0.82), value: store.toast)
         .sheet(isPresented: $store.showDoctor) { DoctorView().environmentObject(store) }
         .sheet(isPresented: $updater.showUpdateSheet) { UpdateSheetView() }
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
@@ -422,7 +422,7 @@ struct KeyBar: View {
                 ForEach(0..<12, id: \.self) { pc in
                     let sel = store.projectKey.root == pc
                     Button {
-                        withAnimation(.snappy(duration: 0.15)) { store.projectKey.root = pc }
+                        withAnimation(.spring(response: 0.15, dampingFraction: 0.86)) { store.projectKey.root = pc }
                     } label: {
                         Text(PitchClass.name(pc))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
