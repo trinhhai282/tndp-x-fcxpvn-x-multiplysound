@@ -15,8 +15,10 @@ fi
 VER="${SS_VERSION:-$VER}"
 BUILD="${SS_BUILD:-$BUILD}"
 
-swift build -c release --disable-sandbox -Xswiftc -no-whole-module-optimization
-BIN="$ROOT/.build/release/ScoreStudio"
+# Universal binary: runs on Intel (x86_64) and Apple Silicon (arm64), macOS 13 Ventura+
+swift build -c release --disable-sandbox --arch arm64 --arch x86_64 -Xswiftc -no-whole-module-optimization
+BIN="$ROOT/.build/apple/Products/Release/ScoreStudio"
+lipo -info "$BIN"
 
 if [ ! -f "$ROOT/build/AppIcon.icns" ]; then
   mkdir -p build
@@ -45,7 +47,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VER}</string>
   <key>CFBundleVersion</key><string>${BUILD}</string>
-  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>

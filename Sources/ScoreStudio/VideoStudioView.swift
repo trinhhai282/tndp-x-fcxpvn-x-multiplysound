@@ -96,7 +96,7 @@ struct VideoStudioView: View {
         .sheet(isPresented: $showAISettings) {
             AISettingsSheet().environmentObject(store)
         }
-        .onChange(of: store.videoAnalysis?.duration) { _, newDur in
+        .onChangeCompat(of: store.videoAnalysis?.duration) { _, newDur in
             if let d = newDur, d > 1 {
                 fitZoom(for: d)
                 cursor = 0
@@ -949,7 +949,7 @@ struct VideoStudioView: View {
                     fitZoom(for: d)
                 }
             }
-            .onChange(of: outerGeo.size.width) { _, nw in
+            .onChangeCompat(of: outerGeo.size.width) { _, nw in
                 timelineViewportWidth = max(420, nw - headerW)
             }
         }

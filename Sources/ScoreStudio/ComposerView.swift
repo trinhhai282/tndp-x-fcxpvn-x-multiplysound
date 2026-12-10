@@ -41,7 +41,7 @@ struct ComposerView: View {
         .sheet(isPresented: $showAISettings) {
             AISettingsSheet().environmentObject(store)
         }
-        .onChange(of: prompt) { _, p in
+        .onChangeCompat(of: prompt) { _, p in
             if autoDuration { duration = PromptParser.parse(p).duration }
         }
         .onAppear { if autoDuration { duration = PromptParser.parse(prompt).duration } }
@@ -149,7 +149,7 @@ struct ComposerView: View {
                         Text("Độ dài").font(.caption.bold())
                         Text("\(Int(duration)) giây").font(.caption.monospacedDigit()).foregroundStyle(Theme.accent)
                         Toggle("theo mô tả", isOn: $autoDuration).toggleStyle(.checkbox).controlSize(.small)
-                            .onChange(of: autoDuration) { _, on in if on { duration = PromptParser.parse(prompt).duration } }
+                            .onChangeCompat(of: autoDuration) { _, on in if on { duration = PromptParser.parse(prompt).duration } }
                     }
                     Slider(value: $duration, in: 8...120, step: 1) { _ in autoDuration = false }
                         .frame(width: 240)
@@ -187,7 +187,7 @@ struct ComposerView: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .frame(width: 345)
-                    .onChange(of: store.aiEngine) { _, _ in inlineKeyDraft = "" }
+                    .onChangeCompat(of: store.aiEngine) { _, _ in inlineKeyDraft = "" }
                 }
                 Spacer()
             }
@@ -299,7 +299,7 @@ struct ComposerView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .frame(width: 390)
-                .onChange(of: store.composeSourceMode) { _, _ in store.composeError = nil }
+                .onChangeCompat(of: store.composeSourceMode) { _, _ in store.composeError = nil }
 
                 if addedCount > 0 && multCount > 0 {
                     Pill(text: "\(multCount) Multiply + \(addedCount) kho thêm vào", color: addedCyan, systemImage: "sparkles")

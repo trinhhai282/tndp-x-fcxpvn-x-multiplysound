@@ -436,9 +436,9 @@ private struct LimitField: View {
             .frame(width: 80)
             .help("Nhập giới hạn \(QuotaInfo.label(kind)) thật (xem trên AI Studio). Để trống = dùng số tự học từ lỗi 429.")
             .onAppear { text = monitor.userLimits[model]?[kind].map(String.init) ?? "" }
-            .onChange(of: model) { _, m in text = monitor.userLimits[m]?[kind].map(String.init) ?? "" }
+            .onChangeCompat(of: model) { _, m in text = monitor.userLimits[m]?[kind].map(String.init) ?? "" }
             .onSubmit { monitor.setUserLimit(model, kind, Int(text.filter(\.isNumber))) }
-            .onChange(of: text) { _, t in monitor.setUserLimit(model, kind, Int(t.filter(\.isNumber))) }
+            .onChangeCompat(of: text) { _, t in monitor.setUserLimit(model, kind, Int(t.filter(\.isNumber))) }
     }
 }
 

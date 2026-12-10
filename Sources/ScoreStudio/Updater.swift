@@ -640,6 +640,30 @@ final class AppUpdater: ObservableObject {
             throw NSError(domain: "Updater", code: 14, userInfo: [NSLocalizedDescriptionKey: "Gói TNDP x FCXPVN x Multiplysound.app tải về bị thiếu tệp thực thi hợp lệ."])
         }
 
+        // Refuse updates that cannot run on this Mac (wrong CPU architecture or newer macOS required),
+        // so an Apple-Silicon-only build never replaces a working Intel / macOS 13 build.
+        if let bundle = Bundle(url: foundApp) {
+            #if arch(x86_64)
+            let myArch = NSBundleExecutableArchitectureX86_64
+            let archName = "Intel (x86_64)"
+            #else
+            let myArch = NSBundleExecutableArchitectureARM64
+            let archName = "Apple Silicon (arm64)"
+            #endif
+            if let archs = bundle.executableArchitectures?.map({ $0.intValue }), !archs.contains(myArch) {
+                throw NSError(domain: "Updater", code: 15, userInfo: [NSLocalizedDescriptionKey: "Bản cập nhật này không hỗ trợ chip \(archName) của máy bạn nên đã bị bỏ qua. Bản hiện tại vẫn được giữ nguyên."])
+            }
+        }
+        if let minOS = plistDict?["LSMinimumSystemVersion"] as? String {
+            let parts = minOS.split(separator: ".").compactMap { Int($0) }
+            let need = OperatingSystemVersion(majorVersion: parts.first ?? 0,
+                                              minorVersion: parts.count > 1 ? parts[1] : 0,
+                                              patchVersion: parts.count > 2 ? parts[2] : 0)
+            if !ProcessInfo.processInfo.isOperatingSystemAtLeast(need) {
+                throw NSError(domain: "Updater", code: 16, userInfo: [NSLocalizedDescriptionKey: "Bản cập nhật này yêu cầu macOS \(minOS) trở lên, máy bạn chưa đáp ứng nên đã bị bỏ qua. Bản hiện tại vẫn được giữ nguyên."])
+            }
+        }
+
         // Strip macOS quarantine attribute so ad-hoc signed updates relaunch seamlessly
         let xattr = Process()
         xattr.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")

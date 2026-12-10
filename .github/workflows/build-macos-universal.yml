@@ -1,0 +1,43 @@
+name: Build macOS Universal (Intel + Apple Silicon, macOS 13+)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Sources/**'
+      - 'Package.swift'
+      - 'scripts/build_app.sh'
+      - '.github/workflows/build-macos-universal.yml'
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 15.4
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app || true
+
+      - name: Build universal app
+        run: |
+          chmod +x scripts/build_app.sh
+          ./scripts/build_app.sh
+
+      - name: Verify architectures & minimum macOS
+        run: |
+          BIN="dist/TNDP x FCXPVN x Multiplysound.app/Contents/MacOS/ScoreStudio"
+          lipo -info "$BIN"
+          lipo -info "$BIN" | grep -q x86_64
+          lipo -info "$BIN" | grep -q arm64
+          vtool -show-build "$BIN" | grep -E "minos|platform"
+
+      - name: Zip app
+        run: |
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent "TNDP x FCXPVN x Multiplysound.app" "../TNDP-x-FCXPVN-x-Multiplysound-MacOS-Universal.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TNDP-x-FCXPVN-x-Multiplysound-MacOS-Universal
+          path: TNDP-x-FCXPVN-x-Multiplysound-MacOS-Universal.zip

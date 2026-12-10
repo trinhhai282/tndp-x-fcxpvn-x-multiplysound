@@ -46,9 +46,8 @@ struct ContentView: View {
                     ReferenceDock()
                 }
             }
-            .inspector(isPresented: $store.showInspector) {
+            .inspectorCompat(isPresented: $store.showInspector) {
                 InspectorView()
-                    .inspectorColumnWidth(min: 300, ideal: 340, max: 460)
             }
         }
         .searchable(text: $store.searchText, placement: .sidebar, prompt: "Tìm âm thanh (cello, riser, piano…)")
@@ -412,7 +411,7 @@ struct KeyBar: View {
                 .frame(width: 92, alignment: .leading)
             }
             .buttonStyle(.plain)
-            .focusEffectDisabled()
+            .focusEffectDisabledCompat()
             .popover(isPresented: $showWheel, arrowEdge: .bottom) {
                 KeyPickerPopover().environmentObject(store).padding(18)
             }

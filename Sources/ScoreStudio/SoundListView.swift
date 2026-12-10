@@ -66,41 +66,34 @@ struct SoundListView: View {
                 } primaryAction: { ids in
                     if let id = ids.first, let it = store.item(id) { store.toggle(it) }
                 }
-                .onKeyPress(.space) {
-                    store.togglePlaySelected()
-                    return .handled
-                }
-                .onKeyPress(.return) {
-                    store.togglePlaySelected()
-                    return .handled
-                }
-                .onKeyPress(characters: CharacterSet(charactersIn: "fF")) { _ in
-                    if let it = store.selectedItem { store.toggleFavorite(it) }
-                    return .handled
-                }
-                .onKeyPress(characters: CharacterSet(charactersIn: "aA")) { _ in
-                    if let it = store.selectedItem { store.addToStack(it) }
-                    return .handled
-                }
-                .onKeyPress(.leftArrow) {
-                    if let it = store.selectedItem, it.hasKeys {
-                        let cur = store.resolved(it).root ?? 0
-                        store.audition(it, root: (cur + 11) % 12)
+                .keyHandlerCompat { key in
+                    switch key {
+                    case .space, .return:
+                        store.togglePlaySelected()
+                    case .char("f"):
+                        if let it = store.selectedItem { store.toggleFavorite(it) }
+                    case .char("a"):
+                        if let it = store.selectedItem { store.addToStack(it) }
+                    case .left:
+                        if let it = store.selectedItem, it.hasKeys {
+                            let cur = store.resolved(it).root ?? 0
+                            store.audition(it, root: (cur + 11) % 12)
+                        }
+                    case .right:
+                        if let it = store.selectedItem, it.hasKeys {
+                            let cur = store.resolved(it).root ?? 0
+                            store.audition(it, root: (cur + 1) % 12)
+                        }
+                    default:
+                        return false
                     }
-                    return .handled
+                    return true
                 }
-                .onKeyPress(.rightArrow) {
-                    if let it = store.selectedItem, it.hasKeys {
-                        let cur = store.resolved(it).root ?? 0
-                        store.audition(it, root: (cur + 1) % 12)
-                    }
-                    return .handled
-                }
-                .onChange(of: store.selectedItemID) { _, new in
+                .onChangeCompat(of: store.selectedItemID) { _, new in
                     guard store.autoPlayOnSelect, let it = store.item(new) else { return }
                     if !store.isPlaying(it) { store.play(it) }
                 }
-                .onChange(of: store.selection) { _, _ in
+                .onChangeCompat(of: store.selection) { _, _ in
                     if let first = gs.first?.items.first { proxy.scrollTo(first.id, anchor: .top) }
                 }
             }
