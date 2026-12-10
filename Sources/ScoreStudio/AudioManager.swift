@@ -138,7 +138,7 @@ final class AudioManager: ObservableObject {
         previewNode.volume = previewVolume
         refNode.volume = refVolume
         NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.handleConfigChange() }
+            Task { @MainActor [weak self] in self?.handleConfigChange() }
         }
     }
 
@@ -179,7 +179,7 @@ final class AudioManager: ObservableObject {
         guard frames > 0 else { return }
         previewNode.scheduleSegment(file, startingFrame: start, frameCount: frames, at: nil,
                                     completionCallbackType: .dataPlayedBack) { [weak self] _ in
-            Task { @MainActor in self?.previewFinished(token: token) }
+            Task { @MainActor [weak self] in self?.previewFinished(token: token) }
         }
         previewNode.volume = previewVolume
         previewNode.play()
@@ -394,7 +394,7 @@ final class AudioManager: ObservableObject {
     private func startTimer() {
         guard timer == nil else { return }
         let t = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tick() }
+            Task { @MainActor [weak self] in self?.tick() }
         }
         RunLoop.main.add(t, forMode: .common)
         timer = t
