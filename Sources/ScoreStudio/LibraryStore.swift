@@ -152,7 +152,7 @@ final class LibraryStore: ObservableObject {
         let nc = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification] {
             nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
                     guard let self else { return }
                     if self.libraryExists { self.rescan() } else { self.items = []; self.categories = [] }
                     self.objectWillChange.send()

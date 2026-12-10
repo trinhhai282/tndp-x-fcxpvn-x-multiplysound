@@ -243,7 +243,7 @@ final class AudioManager: ObservableObject {
         guard frames > 0 else { return }
         refNode.scheduleSegment(file, startingFrame: start, frameCount: frames, at: nil,
                                 completionCallbackType: .dataPlayedBack) { [weak self] _ in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 guard let self, token == self.refToken else { return }
                 self.playReference(fromFraction: 0) // reference loops
             }
@@ -351,7 +351,7 @@ final class AudioManager: ObservableObject {
             videoPlayer.volume = videoMuted ? 0 : videoVolume
             let cm = CMTime(seconds: max(0, from), preferredTimescale: 600)
             videoPlayer.seek(to: cm, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
                     guard let self, self.isStackPlaying else { return }
                     self.videoPlayer.play()
                 }
