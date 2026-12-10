@@ -306,6 +306,7 @@ struct VideoStudioView: View {
 
             // Transport & Video Audio Controls
             HStack(spacing: 8) {
+Group {
                 Button {
                     scrub(to: 0)
                 } label: { Image(systemName: "backward.end.fill") }
@@ -354,7 +355,9 @@ struct VideoStudioView: View {
                     .frame(width: 64)
                     .disabled(audio.videoMuted)
                     .help("Âm lượng tiếng gốc video")
+}
 
+Group {
                 Spacer(minLength: 4)
 
                 Button("Đổi…") { store.openVideoPanel() }
@@ -366,6 +369,7 @@ struct VideoStudioView: View {
                 } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                 .buttonStyle(.plain)
                 .help("Đóng video hiện tại (giữ nguyên các lớp Stack)")
+}
             }
         }
     }
@@ -653,6 +657,7 @@ struct VideoStudioView: View {
 
     private var timelineToolbar: some View {
         HStack(spacing: 10) {
+Group {
             HStack(spacing: 6) {
                 Image(systemName: "square.stack.3d.up.fill").foregroundStyle(Theme.accent)
                 Text("Stack dưới Video")
@@ -696,6 +701,8 @@ struct VideoStudioView: View {
             .help("Thu phóng timeline vừa khít toàn bộ thời lượng video")
 
             Image(systemName: "minus.magnifyingglass").font(.caption).foregroundStyle(.secondary)
+}
+Group {
             Slider(value: $pps, in: 12...180)
                 .controlSize(.small)
                 .frame(width: 82)
@@ -752,6 +759,7 @@ struct VideoStudioView: View {
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
+}
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 7)

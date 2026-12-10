@@ -26,6 +26,7 @@ struct StackView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
+Group {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Stack").font(.title3.bold())
                 Text("\(store.projectKey.shortName) · \(formatTime(store.stackLength))")
@@ -62,6 +63,8 @@ struct StackView: View {
                 .help("Lặp Stack")
             Divider().frame(height: 22)
             Toggle("Bắt lưới", isOn: $store.stackSnap).toggleStyle(.checkbox)
+}
+Group {
             Stepper(value: $store.stackGridBPM, in: 40...220) {
                 Text("\(store.stackGridBPM) BPM").font(.caption.monospacedDigit())
             }
@@ -97,6 +100,7 @@ struct StackView: View {
             } label: { Image(systemName: "ellipsis.circle") }
             .menuStyle(.borderlessButton)
             .fixedSize()
+}
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
